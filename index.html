@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Monetag Ads Mini App</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 20px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    #stats { margin-top: 20px; }
+  </style>
+</head>
+<body>
+
+<h2>Welcome to Monetag Ads</h2>
+<button id="viewAdsBtn">View Ads</button>
+
+<div id="adContainer" style="margin-top:20px;"></div>
+
+<div id="stats">
+  <p>Daily Ads Viewed: <span id="daily">0</span></p>
+  <p>Lifetime Ads Viewed: <span id="lifetime">0</span></p>
+</div>
+
+<script>
+  // ইউজারের ডেটা লোকালি সংরক্ষণ (localStorage)
+  let dailyAds = parseInt(localStorage.getItem('dailyAds') || '0');
+  let lifetimeAds = parseInt(localStorage.getItem('lifetimeAds') || '0');
+
+  document.getElementById('daily').innerText = dailyAds;
+  document.getElementById('lifetime').innerText = lifetimeAds;
+
+  document.getElementById('viewAdsBtn').addEventListener('click', () => {
+    // Monetag SDK এড দেখানোর কোড
+    document.getElementById('adContainer').innerHTML = "<script src='//libtl.com/sdk.js' data-zone='9771846' data-sdk='show_9771846'><\/script>";
+    
+    // কাউন্ট আপডেট
+    dailyAds += 1;
+    lifetimeAds += 1;
+    localStorage.setItem('dailyAds', dailyAds);
+    localStorage.setItem('lifetimeAds', lifetimeAds);
+    document.getElementById('daily').innerText = dailyAds;
+    document.getElementById('lifetime').innerText = lifetimeAds;
+  });
+
+  // ডেইলি রিসেট রাত 12 টায় (simplified)
+  function resetDaily() {
+    const now = new Date();
+    const millisTillMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1,0,0,0,0) - now;
+    setTimeout(() => {
+      dailyAds = 0;
+      localStorage.setItem('dailyAds', dailyAds);
+      document.getElementById('daily').innerText = dailyAds;
+      resetDaily(); // recursive
+    }, millisTillMidnight);
+  }
+  resetDaily();
+</script>
+
+</body>
+</html>
